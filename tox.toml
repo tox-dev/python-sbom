@@ -190,7 +190,7 @@ commands = [
   [
     "python",
     "{tox_root}{/}tests{/}_model{/}fuzz_iri.py",
-    { replace = "posargs", default = [ "-runs=10000" ], extend = true }
+    { replace = "posargs", default = [ "-runs=10000" ], extend = true },
   ],
 ]
 
