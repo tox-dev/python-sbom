@@ -70,6 +70,18 @@ Each option is optional; an unknown key fails the build, so a typo cannot pass s
         [tool.python-sbom]
         build-backend = 'mesonpy'
 
+``version-specifier``
+    With ``python-sbom-backend``, constrain the version of ``python-sbom`` requested for wheel and source distribution
+    builds. Use a :pep:`440` version specifier such as ``>=0.6,<0.8`` or pin an exact release.
+
+    .. code-block:: toml
+
+        [tool.python-sbom]
+        version-specifier = "==0.6.0"
+
+    The generator must also satisfy ``>=0.6``. An incompatible pin fails dependency resolution. Builds with
+    ``PYTHON_SBOM_DISABLE=1`` and builds on Python 3.9 or 3.10 ignore this option.
+
 .. _bundled-wheels:
 
 ****************

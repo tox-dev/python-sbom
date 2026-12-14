@@ -6,6 +6,7 @@ import os
 import sys
 from collections.abc import Mapping
 from importlib import import_module
+from pathlib import Path
 from typing import Optional, Protocol, Union
 
 _Settings = Optional[Mapping[str, Union[str, list[str]]]]
@@ -52,8 +53,18 @@ class _Backend:
     def _requirements(self, name: str, settings: _Settings) -> list[str]:
         hook = getattr(import_module(self._module), name, None)
         requirements = list(hook(settings)) if hook else []
-        if self._enabled():
-            requirements.append("python-sbom>=0.6")
+        if not self._enabled():
+            return requirements
+        with Path("pyproject.toml").open("rb") as stream:
+            project = import_module("tomllib").load(stream)
+        specifier = project.get("tool", {}).get("python-sbom", {}).get("version-specifier")
+        requirement = "python-sbom>=0.6"
+        if specifier is not None:
+            if not isinstance(specifier, str) or not specifier.strip() or ";" in specifier:
+                msg = '[tool.python-sbom] version-specifier must be a version constraint like "==0.6.0" or ">=0.6,<0.8"'
+                raise ValueError(msg)
+            requirement += f",{specifier}"
+        requirements.append(requirement)
         return requirements
 
     def get_requires_for_build_sdist(self, config_settings: _Settings = None) -> list[str]:

@@ -38,7 +38,8 @@ def test_table(tmp_path: Path) -> None:
         "bundled-wheels = ['src/*.whl']\n"
         "supplier = { name = 'Example Org' }\n"
         "content-provider = 'sbom:Content'\n"
-        "build-backend = 'mesonpy'\n",
+        "build-backend = 'mesonpy'\n"
+        "version-specifier = '==0.6.0'\n",
         encoding="utf-8",
     )
     assert settings_from_pyproject(tmp_path) == Settings(

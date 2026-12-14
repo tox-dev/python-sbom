@@ -14,6 +14,9 @@ build-backend = "python_sbom_backend:flit"
 name = "greet"
 version = "1.0"
 description = "says hello"
+
+[tool.python-sbom]
+version-specifier = "==0.6.0"
 TOML
 
 uv build --wheel --out-dir "$work" python-sbom-backend

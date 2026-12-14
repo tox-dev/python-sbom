@@ -26,6 +26,14 @@ On Python 3.11 and later, wheel and source distribution builds request [python-s
 as a build dependency. Source distributions preserve the source revision for wheels built from them. If you build
 without isolation, install `python-sbom>=0.6` in the build environment yourself.
 
+To pin the generator, add this to `pyproject.toml`. You can also use a range such as `">=0.6,<0.8"`. The selected
+version must satisfy both your constraint and the backend's minimum of `0.6`.
+
+```toml
+[tool.python-sbom]
+version-specifier = "==0.6.0"
+```
+
 Set `PYTHON_SBOM_DISABLE=1` to build without requesting `python-sbom` or adding an SBOM. Builds running on Python 3.9
 and 3.10 always skip this step. The interpreter running the build determines this behavior, so a wheel targeting Python
 3.9 can still include an SBOM when built on Python 3.11. Editable builds and metadata hooks go straight to your backend.

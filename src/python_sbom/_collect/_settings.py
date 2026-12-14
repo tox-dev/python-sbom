@@ -42,7 +42,15 @@ def settings_from_pyproject(root: Path) -> Settings:
 
 
 def settings_from_table(table: Mapping[str, Toml], where: str) -> Settings:
-    known = {"build-backend", "bundled-wheels", "content-provider", "default-branch", "repository", "supplier"}
+    known = {
+        "build-backend",
+        "bundled-wheels",
+        "content-provider",
+        "default-branch",
+        "repository",
+        "supplier",
+        "version-specifier",
+    }
     if unknown := sorted(table.keys() - known):
         msg = f"{where} has unknown option(s) {', '.join(unknown)}; known: {', '.join(sorted(known))}"
         raise SbomError(msg)
