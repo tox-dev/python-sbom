@@ -44,6 +44,16 @@ def test_backend(name: str, module: str, monkeypatch: pytest.MonkeyPatch) -> Non
     assert getattr(python_sbom_backend, name).build_editable is flit_core.buildapi.build_editable
 
 
+@pytest.mark.usefixtures("enabled")
+def test_in_tree_backend(pyproject: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    pyproject.write_text("", encoding="utf-8")
+    backend = python_sbom_backend.Backend("build_backend")
+    monkeypatch.setitem(sys.modules, "build_backend", flit_core.buildapi)
+    monkeypatch.delattr(flit_core.buildapi, "get_requires_for_build_wheel")
+    assert backend.get_requires_for_build_wheel() == ["python-sbom>=0.6"]
+    assert backend.build_editable is flit_core.buildapi.build_editable
+
+
 def test_unknown_backend() -> None:
     assert not hasattr(python_sbom_backend, "unknown")
 

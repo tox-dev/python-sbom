@@ -37,3 +37,24 @@ version-specifier = "==0.6.0"
 Set `PYTHON_SBOM_DISABLE=1` to build without requesting `python-sbom` or adding an SBOM. Builds running on Python 3.9
 and 3.10 always skip this step. The interpreter running the build determines this behavior, so a wheel targeting Python
 3.9 can still include an SBOM when built on Python 3.11. Editable builds and metadata hooks go straight to your backend.
+
+## In-tree backends
+
+If your project defines its own [in-tree backend](https://peps.python.org/pep-0517/#in-tree-build-backends), keep its
+build hooks and expose a wrapper in the same module. For example, add this to `build_backend.py`.
+
+```python
+from python_sbom_backend import Backend
+
+sbom = Backend(__name__)
+```
+
+Keep your existing build requirements and `backend-path`. Select the wrapper so the SBOM describes the wheel after your
+hooks finish vendoring dependencies.
+
+```toml
+[build-system]
+requires = ["python-sbom-backend>=0.1.1"]
+backend-path = ["."]
+build-backend = "build_backend:sbom"
+```

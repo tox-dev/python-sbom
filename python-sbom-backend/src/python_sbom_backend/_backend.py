@@ -16,7 +16,7 @@ class _Hook(Protocol):
     def __call__(self, *arguments: str | _Settings, **keywords: str | _Settings) -> str | list[str]: ...
 
 
-def __getattr__(name: str) -> _Backend:
+def __getattr__(name: str) -> Backend:
     modules = {
         "flit": "flit_core.buildapi",
         "hatchling": "hatchling.build",
@@ -29,13 +29,20 @@ def __getattr__(name: str) -> _Backend:
         "uv": "uv_build",
     }
     if name in modules:
-        return _Backend(modules[name])
+        return Backend(modules[name])
     raise AttributeError(name)
 
 
-class _Backend:
-    def __init__(self, module: str) -> None:
-        self._module = module
+class Backend:
+    """
+    Add SBOM support to an in-tree build backend.
+
+    :param module_name: import name of the module that provides the native build hooks
+
+    """
+
+    def __init__(self, module_name: str) -> None:
+        self._module = module_name
 
     def __getattr__(self, name: str) -> _Hook:
         native = import_module(self._module)
@@ -48,6 +55,14 @@ class _Backend:
         return sys.version_info >= (3, 11) and os.environ.get("PYTHON_SBOM_DISABLE") != "1"
 
     def get_requires_for_build_wheel(self, config_settings: _Settings = None) -> list[str]:
+        """
+        Request python-sbom for the wheel build when enabled.
+
+        :param config_settings: settings passed to the native backend
+        :returns: the native requirements plus python-sbom when enabled
+        :raises ValueError: if the configured version constraint is empty, contains a semicolon or is not a string
+
+        """
         return self._requirements("get_requires_for_build_wheel", config_settings)
 
     def _requirements(self, name: str, settings: _Settings) -> list[str]:
@@ -68,9 +83,18 @@ class _Backend:
         return requirements
 
     def get_requires_for_build_sdist(self, config_settings: _Settings = None) -> list[str]:
+        """
+        Request python-sbom for the sdist build when enabled.
+
+        :param config_settings: settings passed to the native backend
+        :returns: the native requirements plus python-sbom when enabled
+        :raises ValueError: if the configured version constraint is empty, contains a semicolon or is not a string
+
+        """
         return self._requirements("get_requires_for_build_sdist", config_settings)
 
 
 __all__ = [
+    "Backend",
     "__getattr__",
 ]
