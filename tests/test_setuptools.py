@@ -114,6 +114,23 @@ def test_pyproject_replacing_commands(
         finalize_distribution_options(Distribution())
 
 
+@pytest.mark.parametrize(
+    ("backend", "disable"),
+    [
+        pytest.param("setuptools.build_meta", "1", id="disabled"),
+        pytest.param("python_sbom.backend", "0", id="legacy-wrapper"),
+        pytest.param("python_sbom_backend:setuptools", "0", id="wrapper"),
+    ],
+)
+def test_native_hook_skips_wheel(project: Path, monkeypatch: pytest.MonkeyPatch, backend: str, disable: str) -> None:
+    monkeypatch.setenv("PYTHON_SBOM_DISABLE", disable)
+    pyproject = project / "pyproject.toml"
+    pyproject.write_text(
+        pyproject.read_text(encoding="utf-8").replace("setuptools.build_meta", backend), encoding="utf-8"
+    )
+    assert sboms(project / "dist" / build_meta.build_wheel(str(project / "dist"))) == []
+
+
 def test_project_without_table_has_no_sbom(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     root = write_project(tmp_path / "project", "", monkeypatch)
     assert sboms(root / "dist" / build_meta.build_wheel(str(root / "dist"))) == []

@@ -16,9 +16,10 @@ from typing import TYPE_CHECKING, Final, Protocol
 import pytest
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from python_sbom._model._types import Document  # simplint: ignore[private-import-path]  # test uses internal model
 
-_EXAMPLES: Final[Path] = Path(__file__).parents[2] / "docs" / "examples"
 # a wheel's interpreter, ABI and platform tags depend on where the example runs, while the docs show one platform's
 _TAGS: Final[re.Pattern[str]] = re.compile(r"-[^-\s/]+-[^-\s/]+-[^-\s/]+\.whl\b")
 _PROMPT: Final[re.Pattern[str]] = re.compile(r"^\$ ", re.MULTILINE)
@@ -34,17 +35,41 @@ class ReadSbom(Protocol):
 
 
 @pytest.fixture(scope="module")
-def played(request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory) -> Played:
+def played(
+    request: pytest.FixtureRequest,
+    tmp_path_factory: pytest.TempPathFactory,
+    examples: Path,
+    run_example: Callable[[str, Path], list[str]],
+) -> Played:
     example, session = request.param
     directory = tmp_path_factory.mktemp(example) / "greet"
-    shutil.copytree(_EXAMPLES / example, directory)
+    shutil.copytree(examples / example, directory)
     expected: Final[list[tuple[str, list[str]]]] = []
     output: Final[list[tuple[str, list[str]]]] = []
-    for block in _PROMPT.split((_EXAMPLES / example / session).read_text(encoding="utf-8"))[1:]:
+    for block in _PROMPT.split((examples / example / session).read_text(encoding="utf-8"))[1:]:
         command, *lines = block.splitlines()
         expected.append((command, [_TAGS.sub("-TAGS.whl", line) for line in lines]))
-        output.append((command, [_TAGS.sub("-TAGS.whl", line) for line in _run(command, directory)]))
+        output.append((command, [_TAGS.sub("-TAGS.whl", line) for line in run_example(command, directory)]))
     return Played(directory=directory, expected=expected, output=output)
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Played:
+    # an example project of the docs, copied and taken through one of its documented sessions: each command with the
+    # lines the docs show under it, and with the lines it printed
+    directory: Path
+    expected: list[tuple[str, list[str]]]
+    output: list[tuple[str, list[str]]]
+
+
+@pytest.fixture(scope="module")
+def examples() -> Path:
+    return Path(__file__).parents[2] / "docs" / "examples"
+
+
+@pytest.fixture(scope="module")
+def run_example() -> Callable[[str, Path], list[str]]:
+    return _run
 
 
 def _run(command: str, directory: Path) -> list[str]:
@@ -62,15 +87,6 @@ def _run(command: str, directory: Path) -> list[str]:
     assert result.returncode == 0, f"{command} failed:\n{result.stdout}{result.stderr}"
     # the docs show what python-sbom prints and leave out what the build tools around it print
     return result.stdout.splitlines() if name == "python-sbom" else []
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class Played:
-    # an example project of the docs, copied and taken through one of its documented sessions: each command with the
-    # lines the docs show under it, and with the lines it printed
-    directory: Path
-    expected: list[tuple[str, list[str]]]
-    output: list[tuple[str, list[str]]]
 
 
 @pytest.fixture

@@ -56,13 +56,28 @@ def test_reproducible_build_uses_pdm_backend_time(project: Path) -> None:
     assert json.loads(zipfile.ZipFile(wheel).read(_SBOM))["metadata"]["timestamp"] == "2016-01-01T00:00:00+00:00"
 
 
-def test_project_without_table_has_no_sbom(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    root = write_project(tmp_path / "project", "", monkeypatch)
-    assert sboms(root / "dist" / build_wheel(str(root / "dist"))) == []
+@pytest.mark.parametrize(
+    ("backend", "disable"),
+    [
+        pytest.param("pdm.backend", "1", id="disabled"),
+        pytest.param("python_sbom.backend", "0", id="legacy-wrapper"),
+        pytest.param("python_sbom_backend:pdm", "0", id="wrapper"),
+    ],
+)
+def test_native_hook_skips_wheel(project: Path, monkeypatch: pytest.MonkeyPatch, backend: str, disable: str) -> None:
+    monkeypatch.setenv("PYTHON_SBOM_DISABLE", disable)
+    pyproject = project / "pyproject.toml"
+    pyproject.write_text(pyproject.read_text(encoding="utf-8").replace("pdm.backend", backend), encoding="utf-8")
+    assert sboms(project / "dist" / build_wheel(str(project / "dist"))) == []
 
 
 def sboms(wheel: Path) -> list[str]:
     return [name for name in zipfile.ZipFile(wheel).namelist() if "/sboms/" in name]
+
+
+def test_project_without_table_has_no_sbom(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = write_project(tmp_path / "project", "", monkeypatch)
+    assert sboms(root / "dist" / build_wheel(str(root / "dist"))) == []
 
 
 def test_editable_wheel_has_no_sbom(project: Path) -> None:

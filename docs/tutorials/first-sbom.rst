@@ -10,8 +10,8 @@ any other :term:`build frontend`, such as ``python -m build``, works the same.
  Create the project
 ********************
 
-Make a directory with a package, a license and a ``pyproject.toml``. The project uses hatchling_, the backend
-python-sbom has the most to say about; :doc:`/reference/backends` lists the others.
+Make a directory with a package, a license and a ``pyproject.toml``. This example uses the native hatchling_ hook.
+For the recommended ``python-sbom-backend`` setup and other backends, see :doc:`/reference/backends`.
 
 .. code-block:: console
 

@@ -9,7 +9,7 @@
       <img class="hero-logo only-dark" src="_static/logo-dark.svg" alt="">
       <p class="hero-title">Every wheel you ship,
       <span>with its <abbr title="software bill of materials">SBOM</abbr> inside</span>.</p>
-      <p class="hero-tagline">A build plugin that writes a
+      <p class="hero-tagline">python-sbom writes a
       <a href="concepts/glossary.html#term-SBOM">software bill of materials (SBOM)</a> in the
       <a href="concepts/glossary.html#term-CycloneDX">CycloneDX</a> format into each
       <a href="concepts/glossary.html#term-wheel">wheel</a> your
@@ -39,8 +39,8 @@ writes records both. The :doc:`changelog` lists the changes in each version.
         :link: /reference/backends
         :link-type: doc
 
-        A plugin for hatchling_, pdm-backend_ and setuptools_, and a :term:`wrapper backend` for meson-python_,
-        maturin_ and the rest.
+        A :term:`wrapper backend` for nine build systems, native plugins for hatchling_, pdm-backend_ and setuptools_,
+        and a wrapper for custom backends.
 
     .. grid-item-card:: How the wheel was built
         :class-card: feature
@@ -81,8 +81,18 @@ A build, the SBOM it wrote, and the check a CI job runs before publishing:
  Install
 *********
 
-python-sbom runs inside your build, so it goes in ``[build-system] requires`` with the extra for your backend, and a
-``[tool.python-sbom]`` table names you as the :term:`supplier`. It needs Python 3.11 or later.
+For a new integration, use ``python-sbom-backend`` (unreleased). Keep your build tools and choose the alias for your
+backend from :doc:`/reference/backends`. The wrapper runs on Python 3.9 or later and adds an SBOM to wheels
+built with Python 3.11 or later. The backend itself must support the Python version you build with.
+
+.. code-block:: toml
+
+    [build-system]
+    build-backend = "python_sbom_backend:hatchling"
+    requires = ["python-sbom-backend>=0.1", "hatchling>=1.28"]
+
+The native plugins and ``python_sbom.backend`` also work on Python 3.11 or later. These examples name the
+:term:`supplier` in ``[tool.python-sbom]``.
 
 .. tab:: hatchling
 
@@ -108,7 +118,7 @@ python-sbom runs inside your build, so it goes in ``[build-system] requires`` wi
         :language: toml
         :caption: pyproject.toml
 
-Every wheel you build from then on carries the SBOM. :doc:`/how-to/index` covers each backend in detail.
+:doc:`/how-to/index` covers each backend in detail.
 
 The command line, which describes wheels built elsewhere and checks SBOMs, installs as a tool:
 

@@ -211,9 +211,11 @@ factors = [
     "zipapp",
   ] },
 ]
-description = "build the {factor:backend} example of the docs and check its documented session"
+description = "check the documented {factor:backend} session and supported backend alias"
+deps = [ "-e {tox_root}{/}python-sbom-backend" ]
 dependency_groups = [ "{factor:backend}" ]
 extras = [ "validate" ]
+set_env.EXAMPLE_BACKEND = "{factor:backend}"
 commands = [
   [
     "pytest",
@@ -224,6 +226,9 @@ commands = [
     "--cov-report",
     "term-missing:skip-covered",
     "{tox_root}{/}tests{/}examples{/}{factor:backend}",
+    { replace = "if", condition = "factor.cibuildwheel or factor.delocate or factor.zipapp", then = [], else = [
+      "{tox_root}{/}tests{/}examples{/}backend",
+    ], extend = true },
     { replace = "posargs", extend = true },
   ],
 ]

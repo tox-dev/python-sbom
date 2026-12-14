@@ -7,6 +7,7 @@ __lazy_modules__ = [
     "hatchling.utils.constants",
     "pathlib",
     "python_sbom",
+    "python_sbom._build",
     "python_sbom._collect._content",
     "python_sbom._collect._revision",
     "python_sbom._collect._settings",
@@ -27,6 +28,7 @@ from hatchling.builders.utils import get_reproducible_timestamp
 from hatchling.utils.constants import DEFAULT_BUILD_SCRIPT
 
 from python_sbom import SbomError
+from python_sbom._build import disabled  # simplint: ignore[private-import-path]  # avoid root export
 from python_sbom._collect._content import resolve_provider  # simplint: ignore[private-import-path]  # avoid root export
 from python_sbom._collect._revision import (  # simplint: ignore[private-import-path]  # avoid root export
     REVISION_FILE,
@@ -83,7 +85,7 @@ class SbomBuildHook(BuildHookInterface):
         :param build_data: hatchling's build data, which receives the revision file
 
         """
-        if self.target_name not in {"sdist", "wheel"} or version == "editable":
+        if self.target_name not in {"sdist", "wheel"} or version == "editable" or disabled():
             return
         # once per build, before it writes the artifact into a checkout that may not ignore it; a value kept for the
         # process would name an older commit in the next build after a commit
@@ -116,7 +118,7 @@ class SbomBuildHook(BuildHookInterface):
         """
         if self._remove_revision_file is not None:
             self._remove_revision_file()
-        if self.target_name != "wheel" or version == "editable":
+        if self.target_name != "wheel" or version == "editable" or disabled():
             return
         # what a wheel needs loads only when one is built, so an sdist build stays light
         from python_sbom._collect._facts import (  # ruff: ignore[import-outside-top-level]  # simplint: ignore[private-import-path]  # lazy

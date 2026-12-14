@@ -183,3 +183,15 @@ def test_wheel_from_sdist_names_its_commit(checkout: Path, git: Git, tmp_path: P
     sbom = zipfile.ZipFile(wheel).read("example-1.0.dist-info/sboms/example.cdx.json")
     component = json.loads(sbom)["metadata"]["component"]
     assert git("rev-parse", "HEAD") in json.dumps(component)
+
+
+def test_disabled_backend_preserves_the_native_artifacts(checkout: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("PYTHON_SBOM_DISABLE", "1")
+    dist = checkout / "dist"
+    sdist = dist / backend.build_sdist(str(dist))
+    wheel = dist / backend.build_wheel(str(dist))
+
+    assert ".python-sbom-revision" not in sdist_members(sdist)
+    with zipfile.ZipFile(wheel) as archive:
+        assert "example/__init__.py" in archive.namelist()
+        assert not any("/sboms/" in path for path in archive.namelist())

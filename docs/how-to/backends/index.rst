@@ -2,9 +2,11 @@
  Set it up for a build backend
 ###############################
 
-Each guide adds the :term:`SBOM` to the :term:`wheels <wheel>` one :term:`build backend` writes. It shows one of
-:example:`the example projects <>` and the commands that build and check its wheel. hatchling_, pdm-backend_ and
-setuptools_ load python-sbom as a plugin; the others get the SBOM through the :term:`wrapper backend`, and
+For a new integration, start with :doc:`/reference/backends`. It lists the ``python-sbom-backend`` aliases and shows how
+to let downstream builders opt out of installing python-sbom.
+
+The guides below cover the native plugins and the ``python_sbom.backend`` wrapper. Each uses one of
+:example:`the example projects <>` and shows the commands that build and check its :term:`wheel`.
 :doc:`other-backends` covers a backend without a guide of its own.
 
 .. toctree::

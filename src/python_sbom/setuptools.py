@@ -4,9 +4,8 @@ from __future__ import annotations
 
 __lazy_modules__ = [
     "pathlib",
-    "setuptools.command.bdist_wheel",
-    "setuptools.command.sdist",
     "tomllib",
+    f"{__spec__.parent}._build",  # ty: ignore[missing-union-attribute]  # imported modules have a spec
     f"{__spec__.parent}._collect",  # ty: ignore[missing-union-attribute]  # imported modules have a spec
     f"{__spec__.parent}._errors",  # ty: ignore[missing-union-attribute]  # imported modules have a spec
 ]
@@ -15,9 +14,7 @@ import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from setuptools.command.bdist_wheel import bdist_wheel
-from setuptools.command.sdist import sdist
-
+from ._build import disabled, wrapped
 from ._collect import REVISION_FILE, default_revision, revision_record
 from ._errors import SbomError
 
@@ -38,24 +35,9 @@ def finalize_distribution_options(distribution: Distribution) -> None:
     """
     # setuptools runs every build from the project directory
     root = Path.cwd()
-    try:
-        loaded = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
-    except FileNotFoundError:  # a setup.py-only project, which cannot ask
+    if not _enabled(root):
         return
-    except tomllib.TOMLDecodeError as error:
-        msg = f"{root / 'pyproject.toml'} is not valid TOML: {error}"
-        raise SbomError(msg) from error
-    if "python-sbom" not in (tools := loaded.get("tool", {})):
-        return
-    # setuptools applies these after this plugin ran, so they would replace its commands and drop the SBOM unnoticed
-    if replaced := sorted({"bdist_wheel", "sdist"} & set(tools.get("setuptools", {}).get("cmdclass", {}))):
-        msg = (
-            f"[tool.setuptools.cmdclass] replaces {', '.join(replaced)} after python-sbom wraps it, so the build would"
-            " carry no SBOM; pass the command to setup(cmdclass=...) in setup.py, or wrap setuptools.build_meta with"
-            " python_sbom.backend"
-        )
-        raise SbomError(msg)
-    wheel_base = distribution.cmdclass.get("bdist_wheel", bdist_wheel)
+    wheel_base = distribution.get_command_class("bdist_wheel")
 
     class SbomWheel(wheel_base):
         def run(self) -> None:
@@ -71,7 +53,7 @@ def finalize_distribution_options(distribution: Distribution) -> None:
                 raise SbomError(msg)
             embed_built(Path(wheels[-1]), root, revision)
 
-    class SbomSdist(distribution.cmdclass.get("sdist", sdist)):
+    class SbomSdist(distribution.get_command_class("sdist")):
         _revision: Revision | None = None
 
         def run(self) -> None:
@@ -85,6 +67,31 @@ def finalize_distribution_options(distribution: Distribution) -> None:
                 (Path(base_dir) / REVISION_FILE).write_bytes(record)
 
     distribution.cmdclass.update(bdist_wheel=SbomWheel, sdist=SbomSdist)
+
+
+def _enabled(root: Path) -> bool:
+    if disabled():
+        return False
+    try:
+        loaded = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    except FileNotFoundError:  # a setup.py-only project, which cannot ask
+        return False
+    except tomllib.TOMLDecodeError as error:
+        msg = f"{root / 'pyproject.toml'} is not valid TOML: {error}"
+        raise SbomError(msg) from error
+    if wrapped(loaded.get("build-system", {}).get("build-backend", "")):
+        return False
+    if "python-sbom" not in (tools := loaded.get("tool", {})):
+        return False
+    # setuptools applies these after this plugin ran, so they would replace its commands and drop the SBOM unnoticed
+    if replaced := sorted({"bdist_wheel", "sdist"} & set(tools.get("setuptools", {}).get("cmdclass", {}))):
+        msg = (
+            f"[tool.setuptools.cmdclass] replaces {', '.join(replaced)} after python-sbom wraps it, so the build would"
+            " carry no SBOM; pass the command to setup(cmdclass=...) in setup.py, or wrap setuptools.build_meta with"
+            " python_sbom.backend"
+        )
+        raise SbomError(msg)
+    return True
 
 
 __all__ = [

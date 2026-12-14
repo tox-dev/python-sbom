@@ -1,0 +1,62 @@
+name: Release python-sbom-backend to PyPI
+on:
+  push:
+    tags: ["python-sbom-backend/[0-9]*"]
+permissions: {}
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    name: 🏗️ Build
+    uses: tox-dev/github-workflows/.github/workflows/validate-python-release.yaml@b9f1edf8ded87a4b7cf02bf504b23b3deac0309f # 6.9.0
+    permissions:
+      contents: read
+    with:
+      source: python-sbom-backend
+  check:
+    name: 🔍 Check version and dependencies
+    needs: build
+    runs-on: ubuntu-26.04
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - name: 📩 Download distributions
+        uses: actions/download-artifact@v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.distributions-artifact-id }}
+          path: dist/
+      - name: 🔍 Check distributions against the tag
+        id: check
+        run: |
+          version=${GITHUB_REF_NAME#python-sbom-backend/}
+          test -f "dist/python_sbom_backend-$version.tar.gz"
+          metadata=$(unzip -p "dist/python_sbom_backend-$version-py3-none-any.whl" '*.dist-info/METADATA')
+          grep -Fx "Name: python-sbom-backend" <<<"$metadata"
+          grep -Fx "Version: $version" <<<"$metadata"
+          if grep -i '^Requires-Dist:' <<<"$metadata"; then
+            echo "::error::python-sbom-backend must have no runtime dependencies"
+            exit 1
+          fi
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+  publish:
+    name: 🚀 Publish to PyPI
+    if: github.repository == 'tox-dev/python-sbom'
+    needs: [build, check]
+    runs-on: ubuntu-26.04
+    environment:
+      name: release-backend
+      url: https://pypi.org/project/python-sbom-backend/${{ needs.check.outputs.version }}/
+    permissions:
+      id-token: write
+    steps:
+      - name: 📩 Download distributions
+        uses: actions/download-artifact@v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.distributions-artifact-id }}
+          path: dist/
+      - name: 🚀 Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@v1.14.3
+        with:
+          attestations: true
+          packages-dir: dist

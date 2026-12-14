@@ -130,7 +130,7 @@ read from the wheel. :term:`Validation <validation>` checks the document before 
 
     wrapper backend
         python-sbom's own :term:`build backend`, which passes each call to the backend the project names and adds the
-        :term:`SBOM` to the :term:`wheel` it gets back. It serves backends without a :term:`build hook`.
+        :term:`SBOM` to the :term:`wheel` it gets back. It also works with backends that have a :term:`build hook`.
 
     zipapp
         A Python application packed into one zip file that the interpreter runs directly, as the `zipapp

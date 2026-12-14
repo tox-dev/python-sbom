@@ -3581,7 +3581,7 @@ sha256 = "b9f975fabb8afc39d88273eaceb04cb366e0569cd2e318a2ee3e8c2c5ed00f60"
 [[packages]]
 name = "uv-build"
 version = "0.13.11"
-marker = "\"uv-build\" in dependency_groups"
+marker = "\"bench\" in dependency_groups or \"build\" in dependency_groups or \"dev\" in dependency_groups or \"type\" in dependency_groups or \"uv-build\" in dependency_groups"
 requires-python = ">=3.8"
 index = "https://pypi.org/simple/"
 
@@ -3781,6 +3781,7 @@ command-line = [
     "--all-groups",
     "--all-extras",
     "--no-cache",
+    "--no-upgrade",
 ]
 input-path = "pyproject.toml"
 mode = "universal"
@@ -3791,6 +3792,6 @@ platforms = [
 
 [tool.nab.validation]
 version = 1
-all-inputs-sha256 = "038622491211b2ac9384aab7e0b70811a7e7d6d2e8cf36fcde926cfbc7969afd"
-selection-inputs-sha256 = "aeac41d641243f57c8a61c3beaab13536c7e8fe16297834549f741aef8171959"
-contents-sha256 = "f25a4bf6d4369e21b078c6a23519b29f3b5ee7ee8b56781561ad3903f8432d93"
+all-inputs-sha256 = "0493dfb597353f6a5280ad53eda93ee0b07b7bc1a356c8216ab2212b1204bd32"
+selection-inputs-sha256 = "8c071708803d5217ca31ac7d94bc254afc3aadf644ef9484af30abc51cf5c7d0"
+contents-sha256 = "3279584c0acb051e38962e55a62bfdf82627efee64aeb87663e5a07629d18296"

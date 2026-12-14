@@ -1,7 +1,7 @@
 name: Release to PyPI
 on:
   push:
-    tags: ["*"]
+    tags: ["[0-9]*"]
 permissions:
   contents: read
 concurrency:

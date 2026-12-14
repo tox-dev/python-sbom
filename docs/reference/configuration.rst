@@ -62,8 +62,8 @@ Each option is optional; an unknown key fails the build, so a typo cannot pass s
 
 ``build-backend``
     The :term:`build backend` ``python_sbom.backend`` wraps, as ``module`` or ``module:object``, the form
-    ``[build-system] build-backend`` takes. Only the wrapper reads it, and it fails the build when the project uses the
-    wrapper without it; :doc:`/how-to/backends/other-backends` shows it.
+    ``[build-system] build-backend`` takes. Only ``python_sbom.backend`` requires this option.
+    :doc:`/how-to/backends/other-backends` shows how to set it.
 
     .. code-block:: toml
 
@@ -85,6 +85,12 @@ provider`, never from its own metadata.
 ***********************
  Environment variables
 ***********************
+
+``PYTHON_SBOM_DISABLE``
+    Set to ``1`` to skip automatic SBOM generation and the sdist revision file. No other value disables them.
+    Only ``python-sbom-backend`` can also skip requesting python-sbom. Frontends still install anything listed in
+    ``[build-system] requires``. The setting preserves SBOMs from other tools, such as the list of Rust crates from
+    maturin_. It has no effect on an explicit ``python-sbom embed`` command.
 
 ``SOURCE_DATE_EPOCH``
     The document's timestamp, as a Unix time. Unset, a reproducible hatchling_ build uses hatchling's fixed 2020-02-02,

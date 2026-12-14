@@ -49,10 +49,15 @@ def test_wheel_carries_valid_sbom(project: Path, build_wheel: BuildWheel) -> Non
 
 
 @pytest.fixture
-def retagged_wheel(project: Path, build_wheel: BuildWheel) -> Path:
+def retagged_wheel(retagged_project: Path, build_wheel: BuildWheel) -> Path:
+    return build_wheel(retagged_project)
+
+
+@pytest.fixture
+def retagged_project(project: Path) -> Path:
     (project / "hatch_build.py").write_text(_RETAG, encoding="utf-8")
     configure(project, "[tool.hatch.build.hooks.custom]\n")
-    return build_wheel(project)
+    return project
 
 
 def configure(root: Path, tables: str) -> None:
@@ -80,6 +85,15 @@ def test_sbom_names_the_retagged_wheel(retagged_wheel: Path) -> None:
 
 def test_later_hook_retags_the_wheel(retagged_wheel: Path) -> None:
     assert retagged_wheel.name == "example-1.0-py3-none-manylinux_2_17_x86_64.whl"
+
+
+def test_disabled_hook_keeps_other_hooks(
+    retagged_project: Path, build_wheel: BuildWheel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("PYTHON_SBOM_DISABLE", "1")
+    wheel = build_wheel(retagged_project)
+    assert wheel.name == "example-1.0-py3-none-manylinux_2_17_x86_64.whl"
+    assert _SBOM not in zipfile.ZipFile(wheel).namelist()
 
 
 def test_project_table_options(project: Path, build_wheel: BuildWheel) -> None:
@@ -213,6 +227,13 @@ def sdist_files(sdist: Path) -> dict[str, bytes]:
             for member in archive.getmembers()
             if (handle := archive.extractfile(member)) is not None
         }
+
+
+def test_disabled_sdist_has_no_revision(
+    checkout: Path, build_wheel: BuildWheel, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("PYTHON_SBOM_DISABLE", "1")
+    assert ".python-sbom-revision" not in sdist_files(build_wheel(checkout, target="sdist"))
 
 
 def test_sdist_of_dirty_checkout_records_no_revision(checkout: Path, build_wheel: BuildWheel) -> None:

@@ -1,0 +1,65 @@
+"""Lazy delegation to the project's native build backend."""
+
+from __future__ import annotations
+
+import os
+import sys
+from collections.abc import Mapping
+from importlib import import_module
+from typing import Optional, Protocol, Union
+
+_Settings = Optional[Mapping[str, Union[str, list[str]]]]
+
+
+class _Hook(Protocol):
+    def __call__(self, *arguments: str | _Settings, **keywords: str | _Settings) -> str | list[str]: ...
+
+
+def __getattr__(name: str) -> _Backend:
+    modules = {
+        "flit": "flit_core.buildapi",
+        "hatchling": "hatchling.build",
+        "maturin": "maturin",
+        "meson": "mesonpy",
+        "pdm": "pdm.backend",
+        "poetry": "poetry.core.masonry.api",
+        "scikit_build": "scikit_build_core.build",
+        "setuptools": "setuptools.build_meta",
+        "uv": "uv_build",
+    }
+    if name in modules:
+        return _Backend(modules[name])
+    raise AttributeError(name)
+
+
+class _Backend:
+    def __init__(self, module: str) -> None:
+        self._module = module
+
+    def __getattr__(self, name: str) -> _Hook:
+        native = import_module(self._module)
+        if name in {"build_wheel", "build_sdist"} and self._enabled():
+            return getattr(import_module("python_sbom.backend").wrap(native), name)
+        return getattr(native, name)
+
+    @staticmethod
+    def _enabled() -> bool:
+        return sys.version_info >= (3, 11) and os.environ.get("PYTHON_SBOM_DISABLE") != "1"
+
+    def get_requires_for_build_wheel(self, config_settings: _Settings = None) -> list[str]:
+        return self._requirements("get_requires_for_build_wheel", config_settings)
+
+    def _requirements(self, name: str, settings: _Settings) -> list[str]:
+        hook = getattr(import_module(self._module), name, None)
+        requirements = list(hook(settings)) if hook else []
+        if self._enabled():
+            requirements.append("python-sbom>=0.6")
+        return requirements
+
+    def get_requires_for_build_sdist(self, config_settings: _Settings = None) -> list[str]:
+        return self._requirements("get_requires_for_build_sdist", config_settings)
+
+
+__all__ = [
+    "__getattr__",
+]

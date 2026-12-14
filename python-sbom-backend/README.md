@@ -1,0 +1,31 @@
+# python-sbom-backend
+
+Add a [PEP 770](https://peps.python.org/pep-0770/) software bill of materials (SBOM) to each wheel. Keep your existing
+build requirements, add `python-sbom-backend` and select the matching backend. For example, a project using
+[Hatchling](https://hatch.pypa.io/latest/config/build/) would use this in `pyproject.toml`.
+
+```toml
+[build-system]
+requires = ["hatchling", "python-sbom-backend>=0.1"]
+build-backend = "python_sbom_backend:hatchling"
+```
+
+| Existing backend          | New `build-backend`                |
+| ------------------------- | ---------------------------------- |
+| `flit_core.buildapi`      | `python_sbom_backend:flit`         |
+| `hatchling.build`         | `python_sbom_backend:hatchling`    |
+| `maturin`                 | `python_sbom_backend:maturin`      |
+| `mesonpy`                 | `python_sbom_backend:meson`        |
+| `pdm.backend`             | `python_sbom_backend:pdm`          |
+| `poetry.core.masonry.api` | `python_sbom_backend:poetry`       |
+| `scikit_build_core.build` | `python_sbom_backend:scikit_build` |
+| `setuptools.build_meta`   | `python_sbom_backend:setuptools`   |
+| `uv_build`                | `python_sbom_backend:uv`           |
+
+On Python 3.11 and later, wheel and source distribution builds request [python-sbom](https://python-sbom.readthedocs.io)
+as a build dependency. Source distributions preserve the source revision for wheels built from them. If you build
+without isolation, install `python-sbom>=0.6` in the build environment yourself.
+
+Set `PYTHON_SBOM_DISABLE=1` to build without requesting `python-sbom` or adding an SBOM. Builds running on Python 3.9
+and 3.10 always skip this step. The interpreter running the build determines this behavior, so a wheel targeting Python
+3.9 can still include an SBOM when built on Python 3.11. Editable builds and metadata hooks go straight to your backend.

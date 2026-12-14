@@ -5,6 +5,7 @@ from __future__ import annotations
 __lazy_modules__ = [
     "importlib",
     "pathlib",
+    f"{__spec__.parent}._build",  # ty: ignore[missing-union-attribute]  # imported modules have a spec
     f"{__spec__.parent}._collect",  # ty: ignore[missing-union-attribute]  # imported modules have a spec
     f"{__spec__.parent}._errors",  # ty: ignore[missing-union-attribute]  # imported modules have a spec
 ]
@@ -13,10 +14,14 @@ import importlib
 from collections.abc import Mapping
 from functools import cache, reduce
 from pathlib import Path
-from typing import Final, Protocol, TypeAlias, cast
+from typing import TYPE_CHECKING, Final, Protocol, TypeAlias, cast
 
+from ._build import disabled
 from ._collect import REVISION_FILE, default_revision, revision_record, settings_from_pyproject
 from ._errors import SbomError
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 #: the settings a frontend passes each hook, such as ``--config-settings`` of pip and build
 ConfigSettings: TypeAlias = Mapping[str, str | list[str]] | None
@@ -57,14 +62,45 @@ def build_wheel(
     :returns: the wheel's file name
 
     """
-    from ._generate import embed_built  # ruff: ignore[import-outside-top-level] # sdist builds skip it
+    return wrap(_wrapped()).build_wheel(wheel_directory, config_settings, metadata_directory)
 
-    root = Path.cwd()
-    # read before the backend writes into the checkout, which may not ignore its build directory
-    revision = default_revision(root)
-    name = _wrapped().build_wheel(wheel_directory, config_settings, metadata_directory)
-    embed_built(Path(wheel_directory) / name, root, revision)
-    return name
+
+def wrap(backend: _Backend | ModuleType) -> _Backend:
+    """
+    Add SBOM generation to the two PEP 517 build hooks.
+
+    :param backend: the project backend selected by the frontend
+    :returns: the original backend when ``PYTHON_SBOM_DISABLE=1``, otherwise the two wrapped build hooks
+
+    """
+    native = cast("_Backend", backend)
+    return native if disabled() else _SbomBackend(native)
+
+
+class _SbomBackend:
+    def __init__(self, backend: _Backend) -> None:
+        self._backend = backend
+
+    def build_wheel(
+        self, wheel_directory: str, config_settings: ConfigSettings = None, metadata_directory: str | None = None
+    ) -> str:
+        from ._generate import embed_built  # ruff: ignore[import-outside-top-level] # sdist builds skip it
+
+        root = Path.cwd()
+        # The build may write files that make a clean checkout look dirty.
+        revision = default_revision(root)
+        name = self._backend.build_wheel(wheel_directory, config_settings, metadata_directory)
+        embed_built(Path(wheel_directory) / name, root, revision)
+        return name
+
+    def build_sdist(self, sdist_directory: str, config_settings: ConfigSettings = None) -> str:
+        from ._wheel import add_to_sdist  # ruff: ignore[import-outside-top-level] # wheel builds skip it
+
+        revision = default_revision(Path.cwd())
+        name = self._backend.build_sdist(sdist_directory, config_settings)
+        if (record := revision_record(revision)) is not None:
+            add_to_sdist(Path(sdist_directory) / name, REVISION_FILE, record)
+        return name
 
 
 def _wrapped() -> _Backend:
@@ -98,13 +134,7 @@ def build_sdist(sdist_directory: str, config_settings: ConfigSettings = None) ->
     :returns: the sdist's file name
 
     """
-    from ._wheel import add_to_sdist  # ruff: ignore[import-outside-top-level] # wheel builds skip it
-
-    revision = default_revision(Path.cwd())
-    name = _wrapped().build_sdist(sdist_directory, config_settings)
-    if (record := revision_record(revision)) is not None:
-        add_to_sdist(Path(sdist_directory) / name, REVISION_FILE, record)
-    return name
+    return wrap(_wrapped()).build_sdist(sdist_directory, config_settings)
 
 
 def __getattr__(name: str) -> _Hook:
@@ -119,4 +149,5 @@ __all__ = [
     "ConfigSettings",
     "build_sdist",
     "build_wheel",
+    "wrap",
 ]

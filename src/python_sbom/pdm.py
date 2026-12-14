@@ -6,6 +6,7 @@ __lazy_modules__ = [
     "calendar",
     "pathlib",
     "tempfile",
+    f"{__spec__.parent}._build",  # ty: ignore[missing-union-attribute]  # imported modules have a spec
     f"{__spec__.parent}._collect",  # ty: ignore[missing-union-attribute]  # imported modules have a spec
 ]
 
@@ -14,6 +15,7 @@ import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from ._build import disabled, wrapped
 from ._collect import REVISION_FILE, default_revision, revision_record
 
 if TYPE_CHECKING:
@@ -33,10 +35,15 @@ class SbomBuildHook:
         Act only on a project that asks for an SBOM.
 
         :param context: pdm-backend's build context
-        :returns: whether ``[tool.python-sbom]`` exists and the build is a wheel or an sdist
+        :returns: whether the native hook should handle this build
 
         """
-        return context.target in {"sdist", "wheel"} and "python-sbom" in context.config.data.get("tool", {})
+        return (
+            context.target in {"sdist", "wheel"}
+            and not disabled()
+            and "python-sbom" in context.config.data.get("tool", {})
+            and not wrapped(context.config.data.get("build-system", {}).get("build-backend", ""))
+        )
 
     def pdm_build_initialize(self, context: Context) -> None:
         """

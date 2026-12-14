@@ -20,35 +20,29 @@ rebuild with the same inputs reproduces it byte for byte.
 
 ## Use
 
-python-sbom works with every [build backend](https://peps.python.org/pep-0517/). Pick the integration for yours:
-
-| Backend                                                                                                                                                                                                           | Add to `[build-system] requires` | Turn it on                                                                        |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------- |
-| [hatchling](https://hatch.pypa.io/latest/)                                                                                                                                                                        | `python-sbom[hatch]`             | `[tool.hatch.build.hooks.python-sbom]`                                            |
-| [pdm-backend](https://backend.pdm-project.org/)                                                                                                                                                                   | `python-sbom[pdm]`               | `[tool.python-sbom]`                                                              |
-| [setuptools](https://setuptools.pypa.io/)                                                                                                                                                                         | `python-sbom[setuptools]`        | `[tool.python-sbom]`                                                              |
-| any other, such as [meson-python](https://mesonbuild.com/meson-python/), [maturin](https://www.maturin.rs/), [scikit-build-core](https://scikit-build-core.readthedocs.io/) or [flit-core](https://flit.pypa.io/) | `python-sbom`                    | `build-backend = "python_sbom.backend"`, and your backend in `[tool.python-sbom]` |
-
-With hatchling:
+To add SBOMs to a project, use `python-sbom-backend` (unreleased). Keep your build tools in `[build-system].requires`
+and pick your backend's [alias](https://python-sbom.readthedocs.io/en/latest/reference/backends.html). This example
+wraps hatchling.
 
 ```toml
 [build-system]
-build-backend = "hatchling.build"
-requires = ["hatchling>=1.28", "python-sbom[hatch]>=0.2"]
-
-[tool.hatch.build.hooks.python-sbom]
+build-backend = "python_sbom_backend:hatchling"
+requires = ["python-sbom-backend>=0.1", "hatchling>=1.28"]
 ```
 
-With meson-python, or any backend without a plugin, python-sbom wraps it:
+The wrapper runs on Python 3.9+ and has no runtime dependencies. On Python 3.11+ it asks the build frontend to install
+`python-sbom>=0.6` for wheel and source distribution builds. Set `PYTHON_SBOM_DISABLE=1` to skip that requirement and
+build without python-sbom, as on Python 3.9 and 3.10.
 
-```toml
-[build-system]
-build-backend = "python_sbom.backend"
-requires = ["meson-python>=0.18", "python-sbom>=0.2"]
+Existing integrations still work. The native plugins keep your original `build-backend`. Both the plugins and
+`python_sbom.backend` require python-sbom even when you disable generation.
 
-[tool.python-sbom]
-build-backend = "mesonpy"
-```
+| Backend                                                                                               | Add to `[build-system].requires` | Turn it on                                                                                                |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| [hatchling](https://hatch.pypa.io/latest/)                                                            | `python-sbom[hatch]`             | `[tool.hatch.build.hooks.python-sbom]`                                                                    |
+| [pdm-backend](https://backend.pdm-project.org/)                                                       | `python-sbom[pdm]`               | `[tool.python-sbom]`                                                                                      |
+| [setuptools](https://setuptools.pypa.io/)                                                             | `python-sbom[setuptools]`        | `[tool.python-sbom]`                                                                                      |
+| [Any other backend](https://python-sbom.readthedocs.io/en/latest/how-to/backends/other-backends.html) | `python-sbom`                    | Set `build-backend = "python_sbom.backend"` and move the original `build-backend` to `[tool.python-sbom]` |
 
 For a wheel built outside the build interface, such as with [`maturin build`](https://www.maturin.rs/), or renamed after
 it by [`auditwheel repair`](https://github.com/pypa/auditwheel), embed the SBOM afterwards:

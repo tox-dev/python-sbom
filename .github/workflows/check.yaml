@@ -49,6 +49,41 @@ jobs:
           {"env": "example-zipapp", "python": "3.15"},
           {"env": "example-delocate", "python": "3.15", "os": "macos-26"}
         ]
+  backend:
+    name: 🧪 python-sbom-backend on ${{ matrix.python }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          version: latest-known
+          python-version: ${{ matrix.python }}
+          enable-cache: false
+      - name: 🧪 Test the backend wheel
+        working-directory: python-sbom-backend
+        env:
+          PYTHON_VERSION: ${{ matrix.python }}
+        run: uvx --python 3.14 --with tox-uv tox run --skip-missing-interpreters false -e "$PYTHON_VERSION"
+      - name: 📦 Build with and without the generator in isolation
+        if: matrix.python == '3.14'
+        run: bash tasks/check_backend.sh
+  backend-build:
+    name: 🏗️ Backend release build
+    uses: tox-dev/github-workflows/.github/workflows/validate-python-release.yaml@b9f1edf8ded87a4b7cf02bf504b23b3deac0309f # 6.9.0
+    permissions:
+      contents: read
+    with:
+      source: python-sbom-backend
+      artifact-prefix: backend-
   release:
     name: 🏷️ Release dry run
     uses: $/.github/workflows/prepare-release.yaml
@@ -72,7 +107,7 @@ jobs:
   gate:
     name: 🚦 ${{ github.event_name == 'pull_request' && 'Required checks pass' || 'Non-PR checks pass' }}
     if: ${{ !cancelled() }} # codespell:ignore cancelled
-    needs: [test, release, build, hooks]
+    needs: [test, backend, backend-build, release, build, hooks]
     runs-on: ubuntu-26.04
     permissions: {}
     steps:
