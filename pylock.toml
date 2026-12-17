@@ -887,7 +887,7 @@ sha256 = "3f358d2245d3f320aded769a649944f75dfa20471b071d2f3ae2702b7c5f1029"
 [[packages]]
 name = "flit-core"
 version = "4.2.0"
-marker = "\"bench\" in dependency_groups or \"dev\" in dependency_groups or \"flit-core\" in dependency_groups or \"test\" in dependency_groups or \"type\" in dependency_groups"
+marker = "\"bench\" in dependency_groups or \"build\" in dependency_groups or \"dev\" in dependency_groups or \"flit-core\" in dependency_groups or \"test\" in dependency_groups or \"type\" in dependency_groups"
 requires-python = ">=3.8"
 index = "https://pypi.org/simple/"
 
@@ -3582,7 +3582,7 @@ sha256 = "282acd989aab172885143c209d8ecf3b5cce1d38a8756f243567853039f26dde"
 [[packages]]
 name = "uv-build"
 version = "0.13.13"
-marker = "\"bench\" in dependency_groups or \"build\" in dependency_groups or \"dev\" in dependency_groups or \"type\" in dependency_groups or \"uv-build\" in dependency_groups"
+marker = "\"uv-build\" in dependency_groups"
 requires-python = ">=3.8"
 index = "https://pypi.org/simple/"
 
@@ -3781,8 +3781,8 @@ command-line = [
     "lock",
     "--all-groups",
     "--all-extras",
-    "--no-cache",
-    "--upgrade",
+    "--lock-policy",
+    "prefer-existing",
 ]
 input-path = "pyproject.toml"
 mode = "universal"
@@ -3793,6 +3793,6 @@ platforms = [
 
 [tool.nab.validation]
 version = 1
-all-inputs-sha256 = "a02582b8f793ce7e3dfda6e8563d89f14dc8713adc2fc52394be5d99b45b0df3"
-selection-inputs-sha256 = "628720ac6a3ef4a3254c1e5e4b53583a35ac6343a26eb42a3b3dc05c6f7809b1"
-contents-sha256 = "1d1909af4d188e28951de640318f1c73ca52a46a32a479a242e4405aa8fb70e5"
+all-inputs-sha256 = "2cc69d2abe43d4e8527b34fa1a34e8530bcfdccdc7c247baca9d2baa1f97b434"
+selection-inputs-sha256 = "08eccbab3df21c4f1b3981961f687fc904956453eb35ca62a747a9a19e53ff5d"
+contents-sha256 = "310317afd65ca2de9cf70f71965e601a77360fd1df7e372db7f36df061ff65eb"

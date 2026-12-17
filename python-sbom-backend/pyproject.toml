@@ -1,6 +1,6 @@
 [build-system]
-build-backend = "uv_build"
-requires = [ "uv-build>=0.13,<0.14" ]
+build-backend = "flit_core.buildapi"
+requires = [ "flit-core>=3.12" ]
 
 [project]
 name = "python-sbom-backend"
