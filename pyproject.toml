@@ -132,12 +132,12 @@ bench = [
 # the release build installs [build-system] requires with the hashes this group locks, so it lists all of them,
 # including what python-sbom's own hook needs to describe its wheel
 build = [
+  "flit-core>=3.12",
   "hatch-fancy-pypi-readme>=25.1",
   "hatch-vcs>=0.5",
   "hatchling>=1.32.4",
   "installer>=1.1",
   "packageurl-python>=0.11.1",
-  "uv-build>=0.13,<0.14",
   "zipremove>=0.10",
 ]
 cibuildwheel = [ { include-group = "example" }, "cibuildwheel>=4.3.5" ]

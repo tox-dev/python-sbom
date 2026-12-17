@@ -19,7 +19,8 @@ description = "says hello"
 version-specifier = "==0.6.0"
 TOML
 
-uv build --wheel --out-dir "$work" python-sbom-backend
+echo "uv-build<0" > "$work/source.txt"
+uv build --force-pep517 --no-binary -b "$work/source.txt" --out-dir "$work" python-sbom-backend
 printf 'python-sbom-backend @ file://%s\n' "$work"/python_sbom_backend-*.whl > "$work/backend.txt"
 echo "python-sbom<0" > "$work/disabled.txt"
 PYTHON_SBOM_DISABLE=1 uv build --wheel -b "$work/backend.txt" -b "$work/disabled.txt" \
