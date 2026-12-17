@@ -3,6 +3,27 @@ Changelog
 
 .. towncrier release notes start
 
+.. _release-0-7-0:
+
+0.7.0 (2026-12-17)
+------------------
+
+.. _release-0-7-0-added:
+
+Added
+~~~~~
+
+- Projects with an in-tree build backend can use ``python_sbom_backend.Backend(__name__)`` in ``python-sbom-backend``
+  0.1.1 to add an SBOM after their own wheel hook finishes (:pr:`52`) by :user:`gaborbernat`.
+
+.. _release-0-7-0-packaging:
+
+Packaging
+~~~~~~~~~
+
+- Building ``python-sbom-backend`` from source no longer needs Rust. This breaks the dependency cycle that prevented
+  packagers from building ``filelock`` on machines without Cargo (:pr:`55`) by :user:`gaborbernat`.
+
 .. _release-0-6-0:
 
 0.6.0 (2026-12-14)
