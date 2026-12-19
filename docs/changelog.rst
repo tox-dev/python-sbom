@@ -3,6 +3,19 @@ Changelog
 
 .. towncrier release notes start
 
+.. _release-0-7-1:
+
+0.7.1 (2026-12-19)
+------------------
+
+.. _release-0-7-1-packaging:
+
+Packaging
+~~~~~~~~~
+
+- Packagers can now run the tests from the ``python-sbom-backend`` source distribution without a separate checkout
+  (:pr:`59`) by :user:`gaborbernat`.
+
 .. _release-0-7-0:
 
 0.7.0 (2026-12-17)
