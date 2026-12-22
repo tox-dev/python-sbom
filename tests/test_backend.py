@@ -161,7 +161,7 @@ def test_sdist_of_dirty_checkout_records_no_revision(checkout: Path) -> None:
 
 
 def test_sdist_without_top_directory(checkout: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    def empty_sdist(sdist_directory: str, config_settings: Mapping[str, str] | None = None) -> str:  # ruff: ignore[unused-function-argument] # the hook's signature
+    def empty_sdist(sdist_directory: str, config_settings: Mapping[str, str] | None = None) -> str:  # ruff: ignore[unused-function-parameter] # the hook's signature
         with tarfile.open(Path(sdist_directory) / "example-1.0.tar.gz", "w:gz"):
             pass
         return "example-1.0.tar.gz"

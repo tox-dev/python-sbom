@@ -221,7 +221,7 @@ def _include_unreleased(app: Sphinx, docname: str, source: list[str]) -> None:
         )
 
 
-def _anchor_by_label(app: Sphinx, doctree: document) -> None:  # ruff: ignore[unused-function-argument] # the event's signature
+def _anchor_by_label(app: Sphinx, doctree: document) -> None:  # ruff: ignore[unused-function-parameter] # the event's signature
     # a heading links by its title's id unless that id is taken, so the changelog's repeated "Added" and "Fixed" would
     # link by whichever id was left; a heading that has an explicit label, such as release-0-1-2-fixed, links by it
     for section in doctree.findall(nodes.section):

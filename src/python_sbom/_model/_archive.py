@@ -37,7 +37,7 @@ if TYPE_CHECKING:
     from ._types import Component
 
 
-def archive_artifact(  # ruff: ignore[too-many-arguments] # keyword-only, each a separate fact the edge read
+def archive_artifact(  # ruff: ignore[too-many-parameters] # keyword-only, each a separate fact the edge read
     name: str,
     tree: ArchiveTree,
     *,
