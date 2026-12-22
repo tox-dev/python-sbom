@@ -101,7 +101,7 @@ def _archive(fixtures: dict[str, str], scratch: Path) -> Step:
 def _validate(
     key: str, *, expect_valid: bool = True, max_components: int | None = None
 ) -> Callable[[dict[str, str], Path], Step]:
-    def make(fixtures: dict[str, str], scratch: Path) -> Step:  # ruff: ignore[unused-function-argument] # one signature
+    def make(fixtures: dict[str, str], scratch: Path) -> Step:  # ruff: ignore[unused-function-parameter] # one signature
         from python_sbom._validate._artifact import validate  # ruff: ignore[import-outside-top-level] # loads the schema
 
         path = Path(fixtures[key])
@@ -122,7 +122,7 @@ def _validate(
     return make
 
 
-def _cold_validate(fixtures: dict[str, str], scratch: Path) -> Step:  # ruff: ignore[unused-function-argument] # one signature
+def _cold_validate(fixtures: dict[str, str], scratch: Path) -> Step:  # ruff: ignore[unused-function-parameter] # one signature
     arguments = ("validate", fixtures["own-wheel"])
     return Step(run=_cold(arguments), command=_command(arguments))
 
@@ -131,7 +131,7 @@ def _spdx(fixtures: dict[str, str], scratch: Path) -> Step:
     return Step(run=_cli(("spdx", fixtures["zipapp-sbom"], str(scratch / "virtualenv.spdx.json"))))
 
 
-def _collect_facts(fixtures: dict[str, str], scratch: Path) -> Step:  # ruff: ignore[unused-function-argument] # one signature
+def _collect_facts(fixtures: dict[str, str], scratch: Path) -> Step:  # ruff: ignore[unused-function-parameter] # one signature
     from python_sbom._collect._facts import collect_facts  # ruff: ignore[import-outside-top-level] # see _validate
 
     root, path = Path(fixtures["meson"]), [fixtures["fat-env"]]
@@ -144,7 +144,7 @@ def _collect_facts(fixtures: dict[str, str], scratch: Path) -> Step:  # ruff: ig
 
 
 def _bundled(key: str) -> Callable[[dict[str, str], Path], Step]:
-    def make(fixtures: dict[str, str], scratch: Path) -> Step:  # ruff: ignore[unused-function-argument] # one signature
+    def make(fixtures: dict[str, str], scratch: Path) -> Step:  # ruff: ignore[unused-function-parameter] # one signature
         # revisions before the move keep the reader in _collect._source, and those before the batch reader take one
         # wheel's bytes rather than a list and a way to open each
         moved = importlib.util.find_spec("python_sbom._wheel._bundled") is not None

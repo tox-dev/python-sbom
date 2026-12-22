@@ -72,7 +72,7 @@ def validate_document(
         raise
     except SbomError as error:
         return [str(error)]
-    except Exception as error:  # ruff: ignore[blind-except] # a hostile document may trip any check, see above
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception] # a hostile document may trip any check, see above
         return [f"could not be checked, {type(error).__name__}: {str(error)[:MAX_TEXT]}"]
 
 

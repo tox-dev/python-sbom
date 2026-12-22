@@ -45,7 +45,7 @@ class ContextFor(Protocol):
 
 
 class Describe(Protocol):
-    def __call__(  # ruff: ignore[too-many-arguments] # each a part of the wheel a test varies
+    def __call__(  # ruff: ignore[too-many-parameters] # each a part of the wheel a test varies
         self,
         metadata: str = "",
         *,
@@ -158,7 +158,7 @@ def settings() -> Settings:
 @pytest.fixture
 def describe(settings: Settings, facts: BuildFacts) -> Describe:
     # the wheel pipeline from the read wheel on, as embed_into runs it, without a wheel on disk
-    def describe(  # ruff: ignore[too-many-arguments] # each a part of the wheel a test varies
+    def describe(  # ruff: ignore[too-many-parameters] # each a part of the wheel a test varies
         metadata: str = "",
         *,
         settings: Settings = settings,

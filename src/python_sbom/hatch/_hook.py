@@ -103,7 +103,7 @@ class SbomBuildHook(BuildHookInterface):
     def finalize(
         self,
         version: str,
-        build_data: (  # ruff: ignore[unused-method-argument] # hatchling's signature
+        build_data: (  # ruff: ignore[unused-method-parameter] # hatchling's signature
             dict[str, Any]  # simplint: ignore[imprecise-annotation] # see above
         ),
         artifact_path: str,
