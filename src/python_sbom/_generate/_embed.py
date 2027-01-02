@@ -67,7 +67,7 @@ def embed_sbom(
     return embed_into(wheel, root, settings=settings, content=content, build_scripts=scripts, facts=facts)
 
 
-def embed_into(  # ruff: ignore[too-many-arguments] # what the hook and the command line each gather their own way
+def embed_into(  # ruff: ignore[too-many-parameters] # what the hook and the command line each gather their own way
     wheel: Path,
     root: Path,
     *,

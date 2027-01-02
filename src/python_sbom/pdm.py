@@ -30,7 +30,7 @@ class SbomBuildHook:
     _revision: Revision | None = None
     _scratch: tempfile.TemporaryDirectory[str] | None = None
 
-    def pdm_build_hook_enabled(self, context: Context) -> bool:  # ruff: ignore[no-self-use] # pdm-backend calls it on the hook
+    def pdm_build_hook_enabled(self, context: Context) -> bool:  # ruff: ignore[unused-self] # pdm-backend calls it on the hook
         """
         Act only on a project that asks for an SBOM.
 

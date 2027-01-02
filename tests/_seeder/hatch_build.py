@@ -18,7 +18,7 @@ def get_build_hook() -> type[SeedSbomHook]:
 
 
 class SeedSbomHook(SbomBuildHook):
-    def content_provider(self) -> ContentProvider:  # ruff: ignore[no-self-use] # overrides the hook's factory
+    def content_provider(self) -> ContentProvider:  # ruff: ignore[unused-self] # overrides the hook's factory
         return BundleSupport("BUNDLE_SUPPORT")
 
 

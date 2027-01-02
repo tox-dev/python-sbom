@@ -62,7 +62,7 @@ if TYPE_CHECKING:
     from python_sbom._model._types import Document  # simplint: ignore[private-import-path]  # avoid root export
 
 
-def archive_sbom(  # ruff: ignore[too-many-arguments] # every command-line option reaches the build
+def archive_sbom(  # ruff: ignore[too-many-parameters] # every command-line option reaches the build
     root: Path,
     archive: Path,
     *,

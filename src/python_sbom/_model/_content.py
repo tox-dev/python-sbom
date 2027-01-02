@@ -24,7 +24,7 @@ class ContentProvider:
 
     """
 
-    # ruff: disable[unused-method-argument, no-self-use] # the defaults add nothing, whatever they are given
+    # ruff: disable[unused-method-parameter, unused-self] # the defaults add nothing, whatever they are given
     def bundled_wheel(self, context: ProviderContext, wheel: PurePosixPath) -> BundledWheelInfo:
         """
         Describe what the project does with a wheel it bundles, as a file or unpacked into a directory.
@@ -46,7 +46,7 @@ class ContentProvider:
         """
         return Contributions()
 
-    # ruff: enable[unused-method-argument, no-self-use]
+    # ruff: enable[unused-method-parameter, unused-self]
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
